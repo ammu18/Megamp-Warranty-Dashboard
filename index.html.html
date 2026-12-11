@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Megamp Battery Warranty Claims Dashboard prototype">
+<title>Megamp | Warranty Intelligence</title>
+<style>
+:root{
+  --navy:#14233f;--navy-2:#1d3457;--navy-3:#29466f;--orange:#f28b35;
+  --bg:#f3f6fb;--surface:#fff;--surface-2:#f7f9fc;--text:#1c2940;
+  --muted:#7b899f;--border:#e5eaf2;--blue:#3979ce;--green:#23865d;
+  --amber:#bd7a1b;--red:#c34c4c;--shadow:0 12px 32px rgba(20,35,63,.07);
+  --radius:15px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex}
+.sidebar{width:264px;flex:0 0 264px;background:linear-gradient(180deg,#14233f 0%,#192c4b 100%);color:#fff;padding:25px 17px 18px;display:flex;flex-direction:column;transition:width .2s;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand-row{display:flex;align-items:center;gap:11px;padding:2px 10px 25px}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#ffad58,#ed7926);display:grid;place-items:center;color:#14233f;font-weight:900;font-size:20px;box-shadow:0 7px 18px #f28b3540}
+.brand-name{font-size:19px;font-weight:850;letter-spacing:.7px;line-height:1.05}
+.brand-sub{font-size:9px;letter-spacing:2.1px;color:#aab8cd;margin-top:5px}
+.workspace-chip{margin:0 7px 25px;padding:11px 12px;border:1px solid #ffffff18;background:#ffffff0b;border-radius:11px;display:flex;align-items:center;gap:10px}
+.workspace-dot{width:8px;height:8px;border-radius:50%;background:#54d49b;box-shadow:0 0 0 4px #54d49b20}
+.workspace-chip small{display:block;color:#91a3bd;font-size:9px;letter-spacing:1.2px;margin-bottom:3px}
+.workspace-chip strong{font-size:11px;font-weight:650}
+.nav-group{margin-bottom:22px}
+.nav-label{font-size:9px;letter-spacing:1.6px;color:#8294af;padding:0 12px;margin:0 0 9px;font-weight:750}
+.nav-item{width:100%;border:0;background:transparent;color:#c5d0e0;display:flex;align-items:center;gap:13px;text-align:left;padding:12px 13px;border-radius:10px;margin:3px 0;font-size:12px;font-weight:600;transition:.16s}
+.nav-item:hover{background:#ffffff12;color:#fff}
+.nav-item.active{background:linear-gradient(90deg,#2b4263,#263a59);color:#fff;box-shadow:inset 3px 0 var(--orange)}
+.nav-icon{width:19px;height:19px;display:grid;place-items:center;font-size:16px;opacity:.95}
+.nav-count{margin-left:auto;border-radius:20px;padding:3px 7px;background:#ffffff18;color:#dce5f1;font-size:9px}
+.sidebar-bottom{margin-top:auto}
+.help-card{border:1px solid #ffffff18;background:#ffffff0a;padding:13px;border-radius:12px;margin:10px 4px 15px}
+.help-card strong{font-size:11px;display:block;margin-bottom:5px}
+.help-card p{font-size:10px;color:#9eafc7;line-height:1.5;margin:0 0 9px}
+.help-card button{border:0;background:#ffffff15;color:#fff;border-radius:7px;padding:7px 9px;font-size:10px}
+.side-user{border-top:1px solid #ffffff20;padding:15px 7px 0;display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f9b46e,#e77d32);display:grid;place-items:center;color:#23334d;font-weight:800;font-size:12px;flex-shrink:0}
+.side-user strong{font-size:11px;display:block}.side-user small{font-size:10px;color:#9fb0c8}
+.main-wrap{min-width:0;flex:1}
+.topbar{height:76px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:10}
+.top-left{display:flex;align-items:center;gap:13px}
+.crumb{font-size:11px;color:var(--muted)}.crumb b{color:var(--text);font-weight:700}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{width:37px;height:37px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);display:grid;place-items:center;position:relative}
+.icon-btn:hover{background:var(--surface-2)}
+.notify-dot{position:absolute;right:8px;top:7px;width:6px;height:6px;background:var(--orange);border:1px solid white;border-radius:50%}
+.profile-btn{display:flex;align-items:center;gap:9px;border:1px solid var(--border);background:var(--surface);border-radius:11px;padding:5px 10px 5px 5px;text-align:left}
+.profile-btn .avatar{width:31px;height:31px}
+.profile-btn strong{display:block;font-size:11px}.profile-btn small{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+.profile-menu{position:absolute;right:32px;top:65px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:12px;padding:8px;width:190px;display:none}
+.profile-menu.show{display:block}
+.profile-menu button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:10px;border-radius:8px;color:var(--text);font-size:11px}
+.profile-menu button:hover{background:var(--surface-2)}
+.content{max-width:1500px;margin:0 auto;padding:30px 34px 45px}
+.page{display:none;animation:fade .2s ease}.page.active{display:block}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:24px;flex-wrap:wrap}
+.eyebrow{font-size:9px;letter-spacing:1.6px;font-weight:800;color:var(--orange);margin-bottom:8px}
+h1{font-size:25px;letter-spacing:-.7px;margin:0;color:var(--text)}
+.page-sub{font-size:11px;color:var(--muted);margin:7px 0 0}
+.head-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:9px;padding:10px 14px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.btn-primary{background:var(--navy);color:white;box-shadow:0 5px 12px #14233f20}.btn-primary:hover{background:var(--navy-3);transform:translateY(-1px)}
+.btn-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text)}.btn-secondary:hover{background:var(--surface-2)}
+.btn-orange{background:#fff1e5;color:#b65e1d}.btn-danger{background:#fff0f0;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:19px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:17px 18px;position:relative;overflow:hidden;text-align:left;width:100%;transition:.16s;cursor:pointer;color:var(--text)}
+.stat:hover,.stat.selected{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#f3b27b}
+.stat:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:10px;color:var(--muted);font-weight:650}
+.stat-icon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px}
+.stat-value{font-size:27px;font-weight:800;letter-spacing:-1px;margin-top:11px}
+.stat-foot{font-size:9px;color:var(--muted);margin-top:3px}
+.stat.total .stat-icon{background:#eaf1ff;color:#3979ce}.stat.new .stat-icon{background:#eaf1ff;color:#3979ce}
+.stat.inspect .stat-icon{background:#fff4e4;color:#bd7a1b}.stat.approved .stat-icon{background:#e8f7ef;color:#23865d}.stat.rejected .stat-icon{background:#fff0f0;color:#c34c4c}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:0 3px 14px rgba(20,35,63,.025)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.panel-title{font-size:13px;font-weight:800;margin:0}.panel-sub{font-size:10px;color:var(--muted);margin:5px 0 0}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.8fr);gap:17px;margin-bottom:18px}
+.chart-legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:14px}
+.legend{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--muted)}
+.legend i{width:7px;height:7px;border-radius:50%}
+.bar-row{display:grid;grid-template-columns:80px 1fr 25px;gap:10px;align-items:center;margin:16px 0}
+.bar-row span{font-size:10px;color:var(--muted)}.bar-track{height:9px;border-radius:20px;background:var(--surface-2);overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;transition:width .3s}
+.bar-row strong{font-size:10px;text-align:right}
+.insight-list{display:grid;gap:12px}
+.insight{display:flex;gap:11px;align-items:flex-start;padding:11px;border-radius:11px;background:var(--surface-2)}
+.insight-icon{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;background:#fff0e4;color:#c56b2b;flex-shrink:0}
+.insight strong{display:block;font-size:10px;margin-bottom:4px}.insight p{margin:0;font-size:9px;line-height:1.5;color:var(--muted)}
+.table-panel{padding:0;overflow:hidden}
+.table-toolbar{padding:18px 20px;border-bottom:1px solid var(--border)}
+.toolbar-left h2{font-size:14px;margin:0}.toolbar-left p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.toolbar-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.field{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 11px;font-size:10px;min-height:36px;outline:none}
+.field:focus{border-color:var(--orange);box-shadow:0 0 0 3px #f28b3518}
+.search-wrap{position:relative;flex:1;min-width:190px}.search-wrap input{width:100%;padding-left:32px}
+.search-symbol{position:absolute;left:11px;top:10px;color:var(--muted);font-size:12px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:800px}
+th{text-align:left;padding:12px 15px;background:var(--surface-2);color:var(--muted);font-size:9px;letter-spacing:.8px;text-transform:uppercase;font-weight:800;white-space:nowrap}
+td{padding:13px 15px;border-top:1px solid var(--border);font-size:10px;white-space:nowrap}
+tbody tr:hover{background:var(--surface-2)}
+.claim-id{border:0;background:none;color:#3979ce;font-size:10px;font-weight:800;padding:0}
+.claim-id:hover{text-decoration:underline}
+.status{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:30px;font-size:9px;font-weight:800}
+.status:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.status.New{background:#eaf1ff;color:#3979ce}.status.Inspection{background:#fff4e4;color:#a96d16}.status.Approved{background:#e8f7ef;color:#23865d}.status.Rejected{background:#fff0f0;color:#c34c4c}
+.row-action{border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:6px 9px;font-size:9px;font-weight:750;color:var(--text)}
+.row-action:hover{border-color:var(--orange);color:#b65e1d}
+.row-action:disabled{opacity:.45;cursor:not-allowed}
+.table-foot{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;color:var(--muted);font-size:9px;gap:10px;flex-wrap:wrap}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.claims-layout{display:grid;gap:16px}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.report-stat{display:flex;align-items:center;justify-content:space-between;padding:14px;border:1px solid var(--border);border-radius:11px}
+.report-stat span{font-size:10px;color:var(--muted)}.report-stat strong{font-size:20px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:0}
+.setting-row strong{display:block;font-size:11px}.setting-row small{display:block;color:var(--muted);font-size:9px;margin-top:4px;line-height:1.4}
+.switch{width:38px;height:21px;border:0;border-radius:20px;background:#cbd3df;padding:3px;flex-shrink:0;transition:.15s}
+.switch:after{content:"";display:block;width:15px;height:15px;border-radius:50%;background:#fff;transition:.15s}
+.switch.on{background:var(--green)}.switch.on:after{transform:translateX(17px)}
+.select-setting{min-width:120px}
+.profile-card{display:flex;align-items:center;gap:15px;padding:18px;background:var(--surface-2);border-radius:12px;margin-bottom:15px}
+.profile-card .avatar{width:54px;height:54px;font-size:18px}
+.profile-card h3{margin:0;font-size:14px}.profile-card p{margin:5px 0 0;color:var(--muted);font-size:10px}
+.modal-backdrop{position:fixed;inset:0;background:#101a2e80;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal-backdrop.show{display:flex}
+.modal{width:100%;max-width:490px;max-height:90vh;overflow:auto;background:var(--surface);border-radius:17px;padding:22px;box-shadow:0 24px 70px #101a2e40}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.modal-head h3{font-size:16px;margin:0}
+.close{width:30px;height:30px;border:0;border-radius:8px;background:var(--surface-2);color:var(--text);font-size:18px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}
+.detail{padding:12px;background:var(--surface-2);border-radius:9px;min-width:0}
+.detail small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.detail strong{font-size:10px;overflow-wrap:anywhere}
+.progress{height:8px;border-radius:20px;background:var(--border);overflow:hidden;margin:12px 0}
+.progress-fill{height:100%;background:var(--orange);border-radius:20px}
+.progress-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+.modal-copy{font-size:11px;color:var(--muted);line-height:1.6}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--navy);color:white;padding:13px 17px;border-radius:11px;box-shadow:var(--shadow);z-index:80;display:none;max-width:340px}
+.toast.show{display:block;animation:fade .18s}.toast strong{display:block;font-size:11px;margin-bottom:3px}.toast span{font-size:10px;color:#c2cede}
+body.dark{--bg:#101827;--surface:#182338;--surface-2:#202e45;--text:#edf2f8;--muted:#9aabc1;--border:#2b3b54;--shadow:0 12px 32px rgba(0,0,0,.22)}
+body.dark .topbar{background:var(--surface)}body.dark .field{background:var(--surface)}body.dark .profile-menu{background:var(--surface)}
+body.dark .icon-btn,body.dark .profile-btn,body.dark .btn-secondary,body.dark .row-action{background:var(--surface);color:var(--text);border-color:var(--border)}
+body.dark .status.New{background:#20395c}body.dark .status.Inspection{background:#4b3920}body.dark .status.Approved{background:#1e4438}body.dark .status.Rejected{background:#4b292e}
+body.compact td{padding-top:8px;padding-bottom:8px}
+body.no-motion *,body.no-motion *:before,body.no-motion *:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+@media(max-width:1100px){.sidebar{width:225px;flex-basis:225px}.content{padding:25px 22px}.topbar{padding:0 22px}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:780px){.sidebar{width:68px;flex-basis:68px;padding:20px 8px}.brand-row{padding:0 6px 25px}.brand-copy,.workspace-chip,.nav-label,.nav-item .nav-text,.nav-count,.help-card,.side-user .user-copy{display:none}.nav-item{justify-content:center;padding:13px 5px}.nav-icon{font-size:18px}.side-user{justify-content:center;padding:14px 0 0}.content{padding:22px 15px}.topbar{padding:0 15px}.dashboard-grid{grid-template-columns:1fr}.settings-grid,.report-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat-value{font-size:23px}.page-head{align-items:flex-start}h1{font-size:21px}.profile-btn .profile-copy{display:none}.topbar{height:65px}.content{padding-top:18px}.detail-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand-row">
+      <div class="brand-mark" aria-label="Megamp battery logo">
+        <svg viewBox="0 0 40 40" width="27" height="27" role="img" aria-hidden="true">
+          <path d="M15 5h10v4h5a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3h5V5Z" fill="none" stroke="#14233f" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="m22 12-8 10h6l-2 7 9-12h-6l1-5Z" fill="#14233f"/>
+        </svg>
+      </div>
+      <div class="brand-copy"><div class="brand-name">MEGAMP</div><div class="brand-sub">WARRANTY INTELLIGENCE</div></div>
+    </div>
+    <div class="workspace-chip"><span class="workspace-dot"></span><div><small>WORKSPACE</small><strong>Warranty Operations</strong></div></div>
+    <nav aria-label="Main navigation">
+      <div class="nav-group">
+        <div class="nav-label">WORKSPACE</div>
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span><span class="nav-text">Dashboard</span></button>
+        <button class="nav-item" data-page="claims"><span class="nav-icon">▤</span><span class="nav-text">All Claims</span><span class="nav-count" id="navClaimCount">15</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">ANALYTICS</div>
+        <button class="nav-item" data-page="reports"><span class="nav-icon">▥</span><span class="nav-text">Reports & Insights</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">PREFERENCES</div>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span class="nav-text">Settings</span></button>
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="help-card"><strong>Need a quick guide?</strong><p>Explore the demo workflow and learn how warranty claims move through each stage.</p><button type="button" id="guideBtn">View quick guide →</button></div>
+      <div class="side-user"><div class="avatar">DA</div><div class="user-copy"><strong>Demo Admin</strong><small>Administrator</small></div></div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="top-left"><div class="crumb">Megamp <span> / </span> <b id="breadcrumb">Dashboard</b></div></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeQuickBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+        <button class="icon-btn" id="notifyBtn" title="Notifications" aria-label="Notifications">♧<span class="notify-dot"></span></button>
+        <div style="position:relative">
+          <button class="profile-btn" id="profileBtn" aria-expanded="false">
+            <div class="avatar">DA</div><div class="profile-copy"><strong>Demo Admin</strong><small>Administrator</small></div><span style="font-size:10px;color:var(--muted)">⌄</span>
+          </button>
+          <div class="profile-menu" id="profileMenu">
+            <button id="viewProfileBtn">◉ &nbsp; View profile</button>
+            <button id="profileSettingsBtn">⚙ &nbsp; Preferences</button>
+            <button id="aboutBtn">ⓘ &nbsp; About this demo</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- DASHBOARD PAGE -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div><div class="eyebrow">OVERVIEW</div><h1>Warranty Claims Dashboard</h1><p class="page-sub">A clear view of battery claims, current status and operational progress.</p></div>
+          <div class="head-actions"><button class="btn btn-secondary" id="dashExportBtn">↓ Export report</button><button class="btn btn-primary" id="goClaimsBtn">View all claims →</button></div>
+        </div>
+        <div class="stats">
+          <button class="stat total" data-quick-status="All"><div class="stat-top"><span class="stat-label">Total Claims</span><span class="stat-icon">▦</span></div><div class="stat-value" id="total">15</div><div class="stat-foot">All submitted claims</div></button>
+          <button class="stat new" data-quick-status="New"><div class="stat-top"><span class="stat-label">New Claims</span><span class="stat-icon">＋</span></div><div class="stat-value" id="newCount">0</div><div class="stat-foot">Awaiting inspection</div></button>
+          <button class="stat inspect" data-quick-status="Inspection"><div class="stat-top"><span class="stat-label">Under Inspection</span><span class="stat-icon">⌕</span></div><div class="stat-value" id="inspectionCount">0</div><div class="stat-foot">In review process</div></button>
+          <button class="stat approved" data-quick-status="Approved"><div class="stat-top"><span class="stat-label">Approved</span><span class="stat-icon">✓</span></div><div class="stat-value" id="approvedCount">0</div><div class="stat-foot">Claims accepted</div></button>
+          <button class="stat rejected" data-quick-status="Rejected"><div class="stat-top"><span class="stat-label">Rejected</span><span class="stat-icon">×</span></div><div class="stat-value" id="rejectedCount">0</div><div class="stat-foot">Claims declined</div></button>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="panel-head"><div><h2 class="panel-title">Claim status distribution</h2><p class="panel-sub">Live breakdown of all claims by workflow stage</p></div><span class="status Inspection">Live demo data</span></div>
+            <div id="dashboardChart"></div>
+            <div class="chart-legend"><span class="legend"><i style="background:#3979ce"></i>New</span><span class="legend"><i style="background:#e9a43e"></i>Inspection</span><span class="legend"><i style="background:#279b70"></i>Approved</span><span class="legend"><i style="background:#db6262"></i>Rejected</span></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h2 class="panel-title">Workflow guide</h2><p class="panel-sub">How a warranty claim progresses</p></div></div>
+            <div class="insight-list">
+              <div class="insight"><div class="insight-icon">01</div><div><strong>New claim</strong><p>A submitted claim is recorded and waits for the inspection process to begin.</p></div></div>
+              <div class="insight"><div class="insight-icon">02</div><div><strong>Inspection</strong><p>The claim is reviewed before an approval or rejection decision is made.</p></div></div>
+              <div class="insight"><div class="insight-icon">03</div><div><strong>Final decision</strong><p>The claim is marked Approved or Rejected and its workflow is complete.</p></div></div>
+            </div>
+          </section>
+        </div>
+        <section class="panel table-panel">
+          <div class="table-toolbar"><div class="panel-head" style="margin:0"><div class="toolbar-left"><h2>Recent warranty claims</h2><p>Quick access to the latest claims in the demo dataset.</p></div><button class="btn btn-secondary" id="recentAllBtn">Open all claims →</button></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Claim number</th><th>Serial number</th><th>Battery model</th><th>City</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody id="recentTable"></tbody></table></div>
+          <div class="table-foot"><span id="recentFoot">Showing recent claims</span><span>15 fictional sample records</span></div>
+        </section>
+      </section>
+
+      <!-- ALL CLAIMS PAGE -->
+      <section class="page" id="page-claims">
+        <div class="page-head"><div><div class="eyebrow">CLAIM MANAGEMENT</div><h1>All Warranty Claims</h1><p class="page-sub">Search, filter, inspect and update the status of each battery claim.</p></div><div class="head-actions"><button class="btn btn-secondary" id="claimsExportBtn">↓ Export CSV</button><button class="btn btn-secondary" id="clearFiltersBtn">Clear filters</button></div></div>
+        <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px">
+          <div class="report-stat"><span>Showing records</span><strong id="visibleCount">15</strong></div><div class="report-stat"><span>New</span><strong id="miniNew">0</strong></div><div class="report-stat"><span>Inspection</span><strong id="miniInspection">0</strong></div><div class="report-stat"><span>Completed</span><strong id="miniCompleted">0</strong></div>
+        </div>
+        <section class="panel table-panel">
+          <div class="table-toolbar">
+            <div class="toolbar-left"><h2>Claims register</h2><p>Use search and filters to find a particular claim.</p></div>
+            <div class="toolbar-controls">
+              <div class="search-wrap"><span class="search-symbol">⌕</span><input class="field" id="search" type="search" placeholder="Search claim number or serial..." aria-label="Search claim number or serial"></div>
+              <select class="field" id="statusFilter" aria-label="Filter by status"><option value="All">All statuses</option><option>New</option><option>Inspection</option><option>Approved</option><option>Rejected</option></select>
+              <select class="field" id="sortFilter" aria-label="Sort claims"><option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option><option value="claim-asc">Claim number A–Z</option><option value="status-asc">Status A–Z</option></select>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Claim number</th><th>Serial number</th><th>Battery model</th><th>City</th><th>Date</th><th>Status</th><th>Next action</th></tr></thead><tbody id="claimsTable"></tbody></table></div>
+          <div class="table-foot"><span id="resultCount">Showing 15 of 15 claims</span><span>Click a claim number to view its details.</span></div>
+        </section>
+      </section>
+
+      <!-- REPORTS PAGE -->
+      <section class="page" id="page-reports">
+        <div class="page-head"><div><div class="eyebrow">ANALYTICS</div><h1>Reports & Insights</h1><p class="page-sub">A status-focused view of the current sample claims.</p></div><div class="head-actions"><button class="btn btn-primary" id="reportExportBtn">↓ Download CSV report</button></div></div>
+        <div class="report-grid" style="margin-bottom:16px">
+          <div class="panel"><div class="panel-sub">TOTAL CLAIMS</div><div class="stat-value" id="reportTotal">15</div><p class="panel-sub">Records in this demo dataset</p></div>
+          <div class="panel"><div class="panel-sub">COMPLETED CLAIMS</div><div class="stat-value" id="reportCompleted">0</div><p class="panel-sub">Approved and rejected decisions</p></div>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Status breakdown</h2><p class="panel-sub">Counts and percentage of total claims</p></div></div><div id="reportChart"></div></section>
+          <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Status summary</h2><p class="panel-sub">Current distribution</p></div></div><div id="reportSummary" class="insight-list"></div></section>
+        </div>
+        <section class="panel"><div class="panel-head"><div><h2 class="panel-title">How to read this report</h2><p class="panel-sub">This report updates whenever a claim status changes.</p></div></div><p class="modal-copy">The report is calculated from the 15 fictional records stored in this browser. It is intended to demonstrate how a claims dashboard can summarize workflow progress. It is not connected to a live company database.</p></section>
+      </section>
+
+      <!-- SETTINGS PAGE -->
+      <section class="page" id="page-settings">
+        <div class="page-head"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p class="page-sub">Customize the dashboard display and demo behaviour.</p></div></div>
+        <div class="settings-grid">
+          <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Appearance</h2><p class="panel-sub">Choose how the dashboard looks.</p></div></div>
+            <div class="setting-row"><div><strong>Dark mode</strong><small>Use a darker colour theme for the dashboard.</small></div><button class="switch" id="darkSwitch" role="switch" aria-checked="false" aria-label="Dark mode"></button></div>
+            <div class="setting-row"><div><strong>Compact table</strong><small>Reduce row spacing to show more claims at once.</small></div><button class="switch" id="compactSwitch" role="switch" aria-checked="false" aria-label="Compact table"></button></div>
+            <div class="setting-row"><div><strong>Reduce animations</strong><small>Turn off most interface transitions.</small></div><button class="switch" id="motionSwitch" role="switch" aria-checked="false" aria-label="Reduce animations"></button></div>
+          </section>
+          <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Dashboard preferences</h2><p class="panel-sub">Set useful defaults for your workspace.</p></div></div>
+            <div class="setting-row"><div><strong>Default claims view</strong><small>Choose which page opens when using the dashboard.</small></div><select class="field select-setting" id="defaultPage"><option value="dashboard">Dashboard</option><option value="claims">All Claims</option><option value="reports">Reports</option></select></div>
+            <div class="setting-row"><div><strong>Show demo notifications</strong><small>Display a small message after a successful action.</small></div><button class="switch on" id="toastSwitch" role="switch" aria-checked="true" aria-label="Show notifications"></button></div>
+          </section>
+          <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Data & privacy</h2><p class="panel-sub">Understand where this prototype stores information.</p></div></div>
+            <div class="setting-row"><div><strong>Storage mode</strong><small>Changes are saved in this browser only.</small></div><span class="status Approved">Local storage</span></div>
+            <div class="setting-row"><div><strong>Sample records</strong><small>Restore the original 15 fictional warranty claims.</small></div><button class="btn btn-danger" id="settingsResetBtn">Reset demo data</button></div>
+          </section>
+          <section class="panel"><div class="panel-head"><div><h2 class="panel-title">About this prototype</h2><p class="panel-sub">Megamp Warranty Intelligence</p></div></div>
+            <div class="detail"><small>Application</small><strong>Battery Warranty Claims Dashboard</strong></div>
+            <div class="detail" style="margin-top:9px"><small>Version</small><strong>1.2 · Front-end prototype</strong></div>
+            <p class="modal-copy" style="margin-top:12px">Built with HTML, CSS and JavaScript. No live backend, authentication service or company database is connected.</p>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- CLAIM DETAILS -->
+<div class="modal-backdrop" id="detailsBackdrop" role="dialog" aria-modal="true" aria-labelledby="detailsTitle"><div class="modal">
+  <div class="modal-head"><h3 id="detailsTitle">Warranty claim details</h3><button class="close" data-close="detailsBackdrop" aria-label="Close">×</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong id="detailClaimHeading" style="color:var(--blue)">WC-1001</strong><span id="detailStatus"></span></div>
+  <div class="detail-grid">
+    <div class="detail"><small>Claim number</small><strong id="detailClaim"></strong></div><div class="detail"><small>Serial number</small><strong id="detailSerial"></strong></div>
+    <div class="detail"><small>Battery model</small><strong id="detailModel"></strong></div><div class="detail"><small>Customer city</small><strong id="detailCity"></strong></div>
+    <div class="detail"><small>Submission date</small><strong id="detailDate"></strong></div><div class="detail"><small>Current status</small><strong id="detailCurrentStatus"></strong></div>
+  </div>
+  <strong style="font-size:11px">Workflow progress</strong><div class="progress"><div class="progress-fill" id="detailProgress"></div></div><div class="progress-labels"><span>New</span><span>Inspection</span><span>Final decision</span></div>
+  <div class="modal-actions"><button class="btn btn-secondary" data-close="detailsBackdrop">Close</button></div>
+</div></div>
+
+<!-- PROFILE -->
+<div class="modal-backdrop" id="profileBackdrop" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="modal">
+  <div class="modal-head"><h3 id="profileTitle">Profile</h3><button class="close" data-close="profileBackdrop">×</button></div>
+  <div class="profile-card"><div class="avatar" style="width:54px;height:54px;font-size:18px">DA</div><div><h3>Demo Admin</h3><p>Administrator · Demo Environment</p></div></div>
+  <div class="detail-grid"><div class="detail"><small>Role</small><strong>Administrator</strong></div><div class="detail"><small>Workspace</small><strong>Warranty Operations</strong></div><div class="detail"><small>Access</small><strong>Demo only</strong></div><div class="detail"><small>Storage</small><strong>This browser</strong></div></div>
+  <p class="modal-copy">This is a sample profile for demonstrating the dashboard interface. It is not a real login or identity account.</p>
+  <div class="modal-actions"><button class="btn btn-secondary" data-close="profileBackdrop">Close</button><button class="btn btn-primary" id="profileGoSettings">Open settings</button></div>
+</div></div>
+
+<!-- QUICK GUIDE -->
+<div class="modal-backdrop" id="guideBackdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="modal">
+  <div class="modal-head"><h3 id="guideTitle">Quick guide</h3><button class="close" data-close="guideBackdrop">×</button></div>
+  <div class="insight-list">
+    <div class="insight"><div class="insight-icon">1</div><div><strong>Find a claim</strong><p>Open All Claims and search using a claim number or serial number. You can also filter by status.</p></div></div>
+    <div class="insight"><div class="insight-icon">2</div><div><strong>Start inspection</strong><p>For a New claim, select Start Inspection to move it to Inspection.</p></div></div>
+    <div class="insight"><div class="insight-icon">3</div><div><strong>Record a decision</strong><p>For an Inspection claim, select Decide and choose Approved or Rejected.</p></div></div>
+    <div class="insight"><div class="insight-icon">4</div><div><strong>Review and export</strong><p>Check the reports page or export the current claim list as a CSV file.</p></div></div>
+  </div>
+  <div class="modal-actions"><button class="btn btn-primary" data-close="guideBackdrop">Got it</button></div>
+</div></div>
+
+<div class="modal-backdrop" id="decisionBackdrop" role="dialog" aria-modal="true" aria-labelledby="decisionTitle"><div class="modal">
+  <div class="modal-head"><h3 id="decisionTitle">Final claim decision</h3><button class="close" data-close="decisionBackdrop">×</button></div>
+  <p class="modal-copy" id="decisionCopy">Choose the final decision for this claim.</p>
+  <div class="modal-actions"><button class="btn btn-primary" id="approveBtn">✓ Approve</button><button class="btn btn-danger" id="rejectBtn">× Reject</button><button class="btn btn-secondary" data-close="decisionBackdrop">Cancel</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><strong id="toastTitle">Saved</strong><span id="toastMessage">Your changes have been saved.</span></div>
+
+<script>
+"use strict";
+const STORAGE_KEY="megampWarrantyClaims_v1";
+const SETTINGS_KEY="megampWarrantySettings_v1";
+const initialClaims=[
+ {claimNo:"WC-1001",serial:"MB12-240518-0042",model:"MB-12V-100Ah",city:"Mysuru",date:"2026-11-28",status:"New"},
+ {claimNo:"WC-1002",serial:"MB24-240620-0018",model:"MB-24V-150Ah",city:"Bengaluru",date:"2026-11-27",status:"Inspection"},
+ {claimNo:"WC-1003",serial:"MB12-240701-0033",model:"MB-12V-100Ah",city:"Hubballi",date:"2026-11-26",status:"Approved"},
+ {claimNo:"WC-1004",serial:"MB48-240712-0051",model:"MB-48V-200Ah",city:"Mangaluru",date:"2026-11-25",status:"Rejected"},
+ {claimNo:"WC-1005",serial:"MB24-240810-0025",model:"MB-24V-150Ah",city:"Belagavi",date:"2026-11-24",status:"New"},
+ {claimNo:"WC-1006",serial:"MB12-240822-0072",model:"MB-12V-100Ah",city:"Tumakuru",date:"2026-11-23",status:"Inspection"},
+ {claimNo:"WC-1007",serial:"MB48-240901-0091",model:"MB-48V-200Ah",city:"Udupi",date:"2026-11-22",status:"Approved"},
+ {claimNo:"WC-1008",serial:"MB24-241005-0044",model:"MB-24V-150Ah",city:"Shivamogga",date:"2026-11-21",status:"New"},
+ {claimNo:"WC-1009",serial:"MB12-241018-0021",model:"MB-12V-100Ah",city:"Hassan",date:"2026-11-20",status:"Rejected"},
+ {claimNo:"WC-1010",serial:"MB48-241101-0067",model:"MB-48V-200Ah",city:"Dharwad",date:"2026-11-19",status:"Inspection"},
+ {claimNo:"WC-1011",serial:"MB24-241112-0039",model:"MB-24V-150Ah",city:"Davangere",date:"2026-11-18",status:"New"},
+ {claimNo:"WC-1012",serial:"MB12-241125-0082",model:"MB-12V-100Ah",city:"Chikkamagaluru",date:"2026-11-17",status:"Approved"},
+ {claimNo:"WC-1013",serial:"MB48-241206-0015",model:"MB-48V-200Ah",city:"Ballari",date:"2026-11-16",status:"Inspection"},
+ {claimNo:"WC-1014",serial:"MB24-241218-0058",model:"MB-24V-150Ah",city:"Mandya",date:"2026-11-15",status:"New"},
+ {claimNo:"WC-1015",serial:"MB12-250102-0099",model:"MB-12V-100Ah",city:"Kolar",date:"2026-11-14",status:"Approved"}
+];
+const validStatuses=["New","Inspection","Approved","Rejected"];
+function cloneInitial(){return initialClaims.map(c=>({...c}));}
+function loadClaims(){
+ try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return cloneInitial();const data=JSON.parse(raw);
+  if(!Array.isArray(data)||data.length!==15||!data.every(c=>c&&validStatuses.includes(c.status)&&["claimNo","serial","model","city","date"].every(k=>typeof c[k]==="string")))return cloneInitial();
+  return data;
+ }catch(e){return cloneInitial();}
+}
+function loadSettings(){
+ const defaults={dark:false,compact:false,reduceMotion:false,toasts:true,defaultPage:"dashboard"};
+ try{return {...defaults,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")};}catch(e){return defaults;}
+}
+let claims=loadClaims(),settings=loadSettings(),selectedClaim=null,toastTimer=null;
+function saveClaims(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(claims));}catch(e){notify("Storage warning","The browser could not save this change.");}}
+function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}
+function notify(title,message){if(!settings.toasts)return;const el=document.getElementById("toast");document.getElementById("toastTitle").textContent=title;document.getElementById("toastMessage").textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3000);}
+function counts(){const c={New:0,Inspection:0,Approved:0,Rejected:0};claims.forEach(x=>c[x.status]++);return c;}
+function applySettings(){
+ document.body.classList.toggle("dark",settings.dark);document.body.classList.toggle("compact",settings.compact);document.body.classList.toggle("no-motion",settings.reduceMotion);
+ [["darkSwitch","dark"],["compactSwitch","compact"],["motionSwitch","reduceMotion"],["toastSwitch","toasts"]].forEach(([id,key])=>{const b=document.getElementById(id);b.classList.toggle("on",!!settings[key]);b.setAttribute("aria-checked",String(!!settings[key]));});
+ document.getElementById("defaultPage").value=settings.defaultPage||"dashboard";
+}
+function renderCharts(){
+ const c=counts(),total=claims.length,colors={New:"#3979ce",Inspection:"#e9a43e",Approved:"#279b70",Rejected:"#db6262"};
+ const markup=Object.entries(c).map(([s,n])=>`<div class="bar-row"><span>${s}</span><div class="bar-track"><div class="bar-fill" style="width:${total?n/total*100:0}%;background:${colors[s]}"></div></div><strong>${n}</strong></div>`).join("");
+ document.getElementById("dashboardChart").innerHTML=markup;document.getElementById("reportChart").innerHTML=markup;
+ document.getElementById("reportSummary").innerHTML=Object.entries(c).map(([s,n])=>`<div class="insight"><div class="insight-icon">${n}</div><div><strong>${s}</strong><p>${total?(n/total*100).toFixed(1):0}% of all claims</p></div></div>`).join("");
+}
+function actionMarkup(c){
+ if(c.status==="New")return `<button class="row-action" data-action="inspect" data-claim="${c.claimNo}">Start inspection</button>`;
+ if(c.status==="Inspection")return `<button class="row-action" data-action="decide" data-claim="${c.claimNo}">Decide</button>`;
+ return `<button class="row-action" disabled>Completed</button>`;
+}
+function rowMarkup(c){return `<tr><td><button class="claim-id" data-action="details" data-claim="${c.claimNo}">${c.claimNo}</button></td><td>${c.serial}</td><td>${c.model}</td><td>${c.city}</td><td>${c.date}</td><td><span class="status ${c.status}">${c.status}</span></td><td>${actionMarkup(c)}</td></tr>`;}
+function renderSummary(){
+ const c=counts();document.getElementById("total").textContent=claims.length;document.getElementById("newCount").textContent=c.New;document.getElementById("inspectionCount").textContent=c.Inspection;document.getElementById("approvedCount").textContent=c.Approved;document.getElementById("rejectedCount").textContent=c.Rejected;
+ document.getElementById("navClaimCount").textContent=claims.length;document.getElementById("miniNew").textContent=c.New;document.getElementById("miniInspection").textContent=c.Inspection;document.getElementById("miniCompleted").textContent=c.Approved+c.Rejected;document.getElementById("reportTotal").textContent=claims.length;document.getElementById("reportCompleted").textContent=c.Approved+c.Rejected;
+ renderCharts();
+}
+function sortedClaims(list){
+ const mode=document.getElementById("sortFilter").value;
+ return [...list].sort((a,b)=>mode==="date-asc"?a.date.localeCompare(b.date):mode==="claim-asc"?a.claimNo.localeCompare(b.claimNo):mode==="status-asc"?a.status.localeCompare(b.status):b.date.localeCompare(a.date));
+}
+function renderClaims(){
+ const q=document.getElementById("search").value.trim().toLowerCase(),filter=document.getElementById("statusFilter").value;
+ const filtered=sortedClaims(claims.filter(c=>(c.claimNo.toLowerCase().includes(q)||c.serial.toLowerCase().includes(q))&&(filter==="All"||c.status===filter)));
+ const body=document.getElementById("claimsTable");
+ body.innerHTML=filtered.length?filtered.map(rowMarkup).join():'<tr><td colspan="7" class="empty">No matching claims. Try a different search or filter.</td></tr>';
+ document.getElementById("resultCount").textContent=`Showing ${filtered.length} of ${claims.length} claims`;document.getElementById("visibleCount").textContent=filtered.length;
+ const recent=[...claims].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ document.getElementById("recentTable").innerHTML=recent.map(rowMarkup).join();
+ document.getElementById("recentFoot").textContent=`Showing ${recent.length} of ${claims.length} claims`;
+ renderSummary();
+}
+function showPage(name){
+ const allowed=["dashboard","claims","reports","settings"];if(!allowed.includes(name))name="dashboard";
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ document.getElementById("breadcrumb").textContent=name==="claims"?"All Claims":name==="reports"?"Reports & Insights":name[0].toUpperCase()+name.slice(1);
+ if(name==="claims")renderClaims();window.scrollTo({top:0,behavior:settings.reduceMotion?"auto":"smooth"});
+}
+function openDetails(no){
+ const c=claims.find(x=>x.claimNo===no);if(!c)return;
+ const fields={detailClaimHeading:c.claimNo,detailClaim:c.claimNo,detailSerial:c.serial,detailModel:c.model,detailCity:c.city,detailDate:c.date,detailCurrentStatus:c.status};
+ Object.entries(fields).forEach(([id,v])=>document.getElementById(id).textContent=v);
+ document.getElementById("detailStatus").innerHTML=`<span class="status ${c.status}">${c.status}</span>`;
+ document.getElementById("detailProgress").style.width=({New:20,Inspection:65,Approved:100,Rejected:100})[c.status]+"%";
+ openModal("detailsBackdrop");
+}
+function openModal(id){document.getElementById(id).classList.add("show");}
+function closeModal(id){document.getElementById(id).classList.remove("show");}
+function startInspection(no){
+ const c=claims.find(x=>x.claimNo===no);if(!c||c.status!=="New"){notify("Action unavailable","Only New claims can start inspection.");return;}
+ c.status="Inspection";saveClaims();renderClaims();notify("Claim moved to inspection",`${no} is now under Inspection.`);
+}
+function openDecision(no){
+ const c=claims.find(x=>x.claimNo===no);if(!c||c.status!=="Inspection"){notify("Action unavailable","Only Inspection claims can receive a final decision.");return;}
+ selectedClaim=no;document.getElementById("decisionCopy").textContent=`Choose the final decision for ${no}. This action completes the claim workflow.`;openModal("decisionBackdrop");
+}
+function finishClaim(status){
+ if(!["Approved","Rejected"].includes(status))return;const c=claims.find(x=>x.claimNo===selectedClaim);
+ if(!c||c.status!=="Inspection"){closeModal("decisionBackdrop");selectedClaim=null;notify("Update not allowed","This claim is no longer awaiting a decision.");return;}
+ const no=c.claimNo;if(!confirm(`Confirm ${status.toLowerCase()} for ${no}?`))return;
+ c.status=status;saveClaims();closeModal("decisionBackdrop");selectedClaim=null;renderClaims();notify("Final decision saved",`${no} has been marked ${status}.`);
+}
+function exportCSV(){
+ const headers=["Claim Number","Serial Number","Battery Model","City","Date","Status"];
+ const rows=claims.map(c=>[c.claimNo,c.serial,c.model,c.city,c.date,c.status]);
+ const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="megamp-warranty-claims.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);notify("Export ready","The CSV file has been downloaded.");
+}
+function resetDemo(){
+ if(!confirm("Restore all 15 claims to their original sample statuses?"))return;
+ claims=cloneInitial();saveClaims();document.getElementById("search").value="";document.getElementById("statusFilter").value="All";renderClaims();notify("Demo data restored","All sample claims are back to their original status.");
+}
+function toggleSetting(key){settings[key]=!settings[key];saveSettings();applySettings();notify("Preference updated","Your dashboard setting has been saved.");}
+document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll("[data-quick-status]").forEach(b=>b.addEventListener("click",()=>{document.getElementById("statusFilter").value=b.dataset.quickStatus;document.getElementById("search").value="";document.querySelectorAll("[data-quick-status]").forEach(x=>x.classList.toggle("selected",x===b));showPage("claims");}));
+document.getElementById("goClaimsBtn").addEventListener("click",()=>showPage("claims"));
+document.getElementById("recentAllBtn").addEventListener("click",()=>showPage("claims"));
+["search","statusFilter","sortFilter"].forEach(id=>document.getElementById(id).addEventListener(id==="search"?"input":"change",renderClaims));
+document.getElementById("clearFiltersBtn").addEventListener("click",()=>{document.getElementById("search").value="";document.getElementById("statusFilter").value="All";document.getElementById("sortFilter").value="date-desc";document.querySelectorAll("[data-quick-status]").forEach(x=>x.classList.remove("selected"));renderClaims();notify("Filters cleared","All claims are visible.");});
+document.getElementById("claimsTable").addEventListener("click",e=>{const b=e.target.closest("button[data-action]");if(!b)return;const no=b.dataset.claim;if(b.dataset.action==="details")openDetails(no);if(b.dataset.action==="inspect")startInspection(no);if(b.dataset.action==="decide")openDecision(no);});
+document.getElementById("recentTable").addEventListener("click",e=>{const b=e.target.closest("button[data-action]");if(!b)return;const no=b.dataset.claim;if(b.dataset.action==="details")openDetails(no);if(b.dataset.action==="inspect")startInspection(no);if(b.dataset.action==="decide")openDecision(no);});
+["dashExportBtn","claimsExportBtn","reportExportBtn"].forEach(id=>document.getElementById(id).addEventListener("click",exportCSV));
+document.getElementById("approveBtn").addEventListener("click",()=>finishClaim("Approved"));document.getElementById("rejectBtn").addEventListener("click",()=>finishClaim("Rejected"));
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
+document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id);}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-backdrop.show").forEach(m=>closeModal(m.id));});
+document.getElementById("profileBtn").addEventListener("click",()=>{const m=document.getElementById("profileMenu");m.classList.toggle("show");document.getElementById("profileBtn").setAttribute("aria-expanded",String(m.classList.contains("show")));});
+document.addEventListener("click",e=>{if(!e.target.closest("#profileBtn")&&!e.target.closest("#profileMenu")){document.getElementById("profileMenu").classList.remove("show");document.getElementById("profileBtn").setAttribute("aria-expanded","false");}});
+document.getElementById("viewProfileBtn").addEventListener("click",()=>{document.getElementById("profileMenu").classList.remove("show");openModal("profileBackdrop");});
+document.getElementById("profileSettingsBtn").addEventListener("click",()=>{document.getElementById("profileMenu").classList.remove("show");showPage("settings");});
+document.getElementById("aboutBtn").addEventListener("click",()=>{document.getElementById("profileMenu").classList.remove("show");openModal("guideBackdrop");});
+document.getElementById("profileGoSettings").addEventListener("click",()=>{closeModal("profileBackdrop");showPage("settings");});
+document.getElementById("guideBtn").addEventListener("click",()=>openModal("guideBackdrop"));
+document.getElementById("notifyBtn").addEventListener("click",()=>notify("Demo notifications","Notifications appear here after claim updates."));
+document.getElementById("themeQuickBtn").addEventListener("click",()=>toggleSetting("dark"));
+["darkSwitch","compactSwitch","motionSwitch","toastSwitch"].forEach((id,i)=>document.getElementById(id).addEventListener("click",()=>toggleSetting(["dark","compact","reduceMotion","toasts"][i])));
+document.getElementById("defaultPage").addEventListener("change",e=>{settings.defaultPage=e.target.value;saveSettings();notify("Default view saved",`Your preferred page is ${e.target.options[e.target.selectedIndex].text}.`);});
+document.getElementById("settingsResetBtn").addEventListener("click",resetDemo);
+applySettings();renderClaims();showPage(settings.defaultPage||"dashboard");
+</script>
+</body>
+</html>

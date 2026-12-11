@@ -1,0 +1,36 @@
+MEGAMP – BATTERY WARRANTY CLAIMS DASHBOARD
+Project notes
+
+1. IMPLEMENTED IN THIS PROTOTYPE
+- Displays 15 fictional battery warranty claims.
+- Shows total claims and counts for New, Inspection, Approved and Rejected.
+- Search by claim number or serial number; filter by status and sort records.
+- Move a New claim to Inspection.
+- Give an Inspection claim an Approved or Rejected final decision with confirmation.
+- Updates summary cards, charts, reports and claim lists when statuses change.
+- Claim details view with workflow progress.
+- Separate Dashboard, All Claims, Reports & Insights and Settings pages.
+- Demo Admin profile display and a custom Megamp battery logo.
+- CSV export, clear filters, reset demo data and a quick guide.
+- Settings: dark mode, compact table, reduced animations, default page and demo notifications.
+- Saves claim changes and preferences in this browser using localStorage.
+
+2. IMPORTANT LIMITATION
+This is a front-end prototype built with HTML, CSS and JavaScript. It uses fictional sample data and browser localStorage. It does not include a live backend, API, company database, real authentication or actual role-based access control. The backend proposal describes components that could be implemented later. Browser localStorage is limited to the current browser profile and device.
+
+3. FUTURE IMPROVEMENTS
+- Connect the dashboard to a secure REST API and PostgreSQL database.
+- Add real staff login and role-based permissions for Administrators, Claims Officers and Approvers.
+- Allow authorized staff to create claims and attach supporting documents or battery photographs.
+- Add server-side validation and a permanent claim status history/audit trail.
+- Add pagination and date-range filters for larger datasets.
+- Add automated email or in-app notifications when claims change status.
+- Deploy the application securely and configure regular database backups.
+
+4. AI TOOLS USED
+ChatGPT was used to assist with planning the dashboard, generating and refining HTML/CSS/JavaScript, improving the interface, troubleshooting code, and drafting the backend proposal and project notes. The application should be manually tested and understood by the developer, who should be able to explain the submitted code.
+
+5. SUBMISSION FILES
+- index.html – single-page dashboard prototype.
+- proposal.pdf – one-page proposed backend architecture, database tables and user roles.
+- notes.txt – implementation summary, limitations, future improvements and AI tools used.
